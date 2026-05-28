@@ -310,13 +310,14 @@ function renderTodayHero() {
   const name = state.settings.name || "Malin";
   const hour = now.getHours();
   const phase = timeOfDay(hour);
+  // Wodehouse-Jeeves talar värdigt och med viss litterär elegans
   const greet =
-    phase === "natt"      ? "God natt"
-    : phase === "morgon"  ? "God morgon"
-    : phase === "förmiddag" ? "God förmiddag"
-    : phase === "eftermiddag" ? "God eftermiddag"
-    : phase === "kväll"   ? "God kväll"
-    : "Hej";
+    phase === "natt"      ? "En lugn natt"
+    : phase === "morgon"  ? "En vacker morgon"
+    : phase === "förmiddag" ? "En förträfflig förmiddag"
+    : phase === "eftermiddag" ? "En behaglig eftermiddag"
+    : phase === "kväll"   ? "En stilla kväll"
+    : "Hälsningar";
 
   // Hero bakgrund — soluppgångsgradient som ändras efter tid på dygnet
   const bg = document.getElementById("heroBg");
@@ -397,21 +398,31 @@ function jeevesSaying(now) {
   const urgent = todays.filter(t => t.priority === "hög");
   const done = state.tasks.filter(t => t.completed && t.dueDate === ymd(today)).length;
   const hour = now.getHours();
+  const n = todays.length;
+  const sak = k => k === 1 ? "angelägenhet" : "angelägenheter";
 
-  // Olika meningar för olika omständigheter
-  if (todays.length === 0) {
-    return done > 0 ? `Du har klarat ${done} sak${done === 1 ? "" : "er"} idag — välförtjänt paus väntar 🌿` : "Inget på listan idag. Vill du njuta av lugnet eller hitta på något? 🌿";
+  // En tonalitet i Wodehouse-Jeeves anda: värdig, beläst, försynt rådgivande.
+  if (n === 0) {
+    if (done > 0) return `Frun har på ett synnerligen tillfredsställande sätt avverkat ${done} ${done === 1 ? "punkt" : "punkter"} i dag. Eftermiddagen står till fruns förfogande, om jag får uttrycka det så.`;
+    return "Schemat förefaller, om jag tillåts en observation, märkbart oförvägrat. Jag står i beredskap för instruktioner.";
   }
   if (urgent.length > 0) {
-    return `Du har ${urgent.length} sak${urgent.length === 1 ? "" : "er"} märkt${urgent.length === 1 ? "" : "a"} som bråttom — låt oss börja där 🔥`;
+    return `Tillåt mig att uppmärksamma frun på ${urgent.length} ${urgent.length === 1 ? "ärende" : "ärenden"} av brådskande natur. Spinoza framhåller att vad som icke kan undvikas bör avhandlas omgående — jag är böjd att hålla med.`;
   }
   if (hour < 10) {
-    return `${todays.length} sak${todays.length === 1 ? "" : "er"} att göra idag. En lugn morgon — en kopp kaffe först? ☕`;
+    return `God morgon, frun. ${n} ${sak(n)} står på dagens schema. Skulle frun måhända önska en kopp kaffe innan vi skrider till verket?`;
   }
-  if (hour >= 18) {
-    return done > 0 ? `Du har klarat ${done} sak${done === 1 ? "" : "er"} idag — bra gjort! Dags att varva ner 🌙` : `Kvällen är här. ${todays.length} kvar — men det går att flytta till imorgon.`;
+  if (hour < 13) {
+    return `Förmiddagen fortskrider. ${n} ${sak(n)} återstår — i fullt hanterbar mängd, om jag får säga det.`;
   }
-  return `${todays.length} sak${todays.length === 1 ? "" : "er"} står på dagens lista. Du klarar det här ✨`;
+  if (hour < 18) {
+    return `Eftermiddagen erbjuder ${n} kvarvarande ${sak(n)}. Jag har tagit mig friheten att ordna dem i tillbörlig följd.`;
+  }
+  if (hour >= 18 && hour < 22) {
+    if (done > 0) return `Frun har avverkat ${done} ${done === 1 ? "punkt" : "punkter"} under dagen — sannerligen anmärkningsvärt. ${n} ${sak(n)} kvar, men kvällen är ungs ung.`;
+    return `Kvällen har inträtt. ${n} ${sak(n)} återstår — det vore icke oklokt att flytta något till morgondagen.`;
+  }
+  return "Natten är till för vila. Schemat avvaktar fruns behag i morgon.";
 }
 
 function scrollToBlock(sel) {
@@ -469,10 +480,11 @@ function renderButler(phase, todaysTasks) {
   const txt = document.getElementById("speechText");
   if (txt) {
     const speeches = [
-      "Vad vill du att jag ska komma ihåg åt dig idag?",
-      "Tryck på mikrofonen — så ordnar jag det.",
-      "Bara att rabbla på, så fördelar jag det i listorna.",
-      "Ge mig dina ärenden så får du tid till annat 🎩",
+      "Vad får jag göra för frun idag?",
+      "Var god och tala in — jag noterar.",
+      "Frun behöver blott rabbla, så ordnar jag förteckningen.",
+      "Anförtro mig ärendena, så vinner frun tid till finare ting.",
+      "Sannerligen, mikrofonen står till fruns förfogande.",
     ];
     txt.textContent = speeches[Math.floor(Date.now() / (1000 * 60 * 5)) % speeches.length];
   }
@@ -1019,10 +1031,11 @@ function saveModal() {
   };
   if (state.editingId) {
     updateTask(state.editingId, data);
-    toast("Sparat.");
+    toast("Justeringen är noterad, frun.");
   } else {
     addTask(data);
-    toast("Tillagt: " + title);
+    chime("add");
+    toast("Mycket väl. Tillagt: " + title);
   }
   hideModal("modal");
   render();
@@ -1136,7 +1149,8 @@ function acceptVoice() {
   if (!voiceParsed) return;
   const items = Array.isArray(voiceParsed) ? voiceParsed : [voiceParsed];
   items.forEach(addTask);
-  toast(items.length === 1 ? "Tillagt: " + items[0].title : `${items.length} saker tillagda.`);
+  chime("add");
+  toast(items.length === 1 ? "Mycket väl. Tillagt: " + items[0].title : `Sannerligen — ${items.length} ärenden noterade.`);
   hideModal("voiceModal");
   render();
 }
@@ -1674,7 +1688,7 @@ function seedIfEmpty() {
   if (state.tasks.length) return;
   const today = new Date();
   const examples = [
-    { title: "Välkommen till Jeeves! Klicka 🎤 och prata på svenska, eller ✚ för att skriva.", category: "fritid", dueDate: ymd(today) },
+    { title: "Sannerligen — välkommen, frun. Klicka 🎤 för att tala, eller ✚ för att skriva, så ordnar jag.", category: "fritid", dueDate: ymd(today) },
     { title: "Möte med klient",      category: "arbete",       dueDate: ymd(today),               dueTime: "13:00", endTime: "14:00" },
     { title: "Mjölk",                category: "inkop_affar",  dueDate: ymd(today) },
     { title: "Bröd",                 category: "inkop_affar",  dueDate: ymd(today) },
