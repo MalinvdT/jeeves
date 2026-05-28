@@ -430,50 +430,136 @@ function scrollToBlock(sel) {
   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-// ---------- Butler-karaktär (SVG) ----------
+// ---------- Butler-karaktär (SVG) — i Wodehouse-anda ----------
 function renderButler(phase, todaysTasks) {
   const el = document.getElementById("butler");
   if (!el) return;
-  // SVG av en mysig butler i lite tecknad stil
-  const tiePalette = { natt: "#a78bfa", morgon: "#f472b6", förmiddag: "#f59e0b", eftermiddag: "#db2777", kväll: "#8b5cf6" };
-  const tieColor = tiePalette[phase] || "#6c54da";
-  el.innerHTML = `
-  <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" class="butler-svg" aria-hidden="true">
+
+  // Egen uppladdad bild har företräde
+  if (state.settings.butlerImage) {
+    el.innerHTML = `<img src="${state.settings.butlerImage}" alt="Jeeves" class="butler-img"/>`;
+  } else {
+    el.innerHTML = jeevesPortraitSVG(phase);
+  }
+
+  // Speech bubble text
+  const txt = document.getElementById("speechText");
+  if (txt) {
+    const speeches = [
+      "Vad får jag göra för frun idag?",
+      "Var god och tala in — jag noterar.",
+      "Frun behöver blott rabbla, så ordnar jag förteckningen.",
+      "Anförtro mig ärendena, så vinner frun tid till finare ting.",
+      "Sannerligen, mikrofonen står till fruns förfogande.",
+    ];
+    txt.textContent = speeches[Math.floor(Date.now() / (1000 * 60 * 5)) % speeches.length];
+  }
+}
+
+function jeevesPortraitSVG(phase) {
+  // En värdig porträttillustration i vintage-stil — inspirerad av tidiga 1900-talets bokillustrationer.
+  // Inga element från upphovsrättsskyddade bildkällor; egen tolkning av karaktären.
+  const isNight = phase === "natt";
+  return `
+  <svg viewBox="0 0 220 260" xmlns="http://www.w3.org/2000/svg" class="butler-svg" aria-label="Jeeves porträtt">
     <defs>
-      <radialGradient id="bgGlow" cx="50%" cy="35%" r="60%">
-        <stop offset="0%" stop-color="rgba(255,255,255,.4)"/>
-        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      <radialGradient id="vignette" cx="50%" cy="40%" r="65%">
+        <stop offset="0%" stop-color="#fff" stop-opacity=".55"/>
+        <stop offset="70%" stop-color="#fff" stop-opacity="0"/>
       </radialGradient>
+      <linearGradient id="coat" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1c1a2e"/>
+        <stop offset="100%" stop-color="#0a0a18"/>
+      </linearGradient>
+      <linearGradient id="skin" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#f4d5b3"/>
+        <stop offset="100%" stop-color="#c89c70"/>
+      </linearGradient>
+      <linearGradient id="skinShadow" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#c89c70" stop-opacity=".6"/>
+        <stop offset="100%" stop-color="#c89c70" stop-opacity="0"/>
+      </linearGradient>
     </defs>
-    <circle cx="100" cy="100" r="90" fill="url(#bgGlow)"/>
-    <!-- Hatt -->
-    <ellipse cx="100" cy="55" rx="42" ry="6" fill="#1f1b2e"/>
-    <rect x="72" y="22" width="56" height="36" rx="6" fill="#1f1b2e"/>
-    <rect x="72" y="50" width="56" height="6" fill="#${(phase==="natt"||phase==="kväll") ? "8b5cf6" : "f59e0b"}"/>
-    <!-- Ansikte -->
-    <ellipse cx="100" cy="100" rx="42" ry="46" fill="#fcd9b8"/>
-    <!-- Hår vid öron -->
-    <ellipse cx="58" cy="100" rx="8" ry="14" fill="#3d2817"/>
-    <ellipse cx="142" cy="100" rx="8" ry="14" fill="#3d2817"/>
-    <!-- Ögon -->
-    <ellipse cx="86" cy="98" rx="3.5" ry="${phase==="natt"?"1":"4"}" fill="#1f1b2e"/>
-    <ellipse cx="114" cy="98" rx="3.5" ry="${phase==="natt"?"1":"4"}" fill="#1f1b2e"/>
-    <!-- Glasögon -->
-    <circle cx="86" cy="98" r="9" fill="none" stroke="#1f1b2e" stroke-width="1.5"/>
-    <circle cx="114" cy="98" r="9" fill="none" stroke="#1f1b2e" stroke-width="1.5"/>
-    <line x1="95" y1="98" x2="105" y2="98" stroke="#1f1b2e" stroke-width="1.5"/>
-    <!-- Mustasch -->
-    <path d="M 80 122 Q 90 116 100 122 Q 110 116 120 122 Q 110 128 100 124 Q 90 128 80 122 Z" fill="#3d2817"/>
-    <!-- Mun -->
-    <path d="M 90 135 Q 100 ${todaysTasks.length === 0 ? "144" : "140"} 110 135" stroke="#7a4e2a" stroke-width="2" fill="none" stroke-linecap="round"/>
-    <!-- Kropp / kostym -->
-    <path d="M 50 165 Q 50 145 100 145 Q 150 145 150 165 L 160 220 L 40 220 Z" fill="#1f1b2e"/>
-    <!-- Skjorta -->
-    <path d="M 85 145 L 100 175 L 115 145 Z" fill="white"/>
-    <!-- Slips -->
-    <path d="M 96 148 L 104 148 L 108 168 L 100 188 L 92 168 Z" fill="${tieColor}"/>
-    <!-- Brösfickas detalj -->
-    <rect x="125" y="160" width="14" height="3" fill="white" opacity=".7"/>
+
+    <!-- Bakgrund vignett -->
+    <circle cx="110" cy="110" r="100" fill="url(#vignette)"/>
+
+    <!-- Axlar / kragens skugga ger djup -->
+    <ellipse cx="110" cy="220" rx="80" ry="14" fill="#000" opacity=".18"/>
+
+    <!-- Tailcoat med klassiska revärer -->
+    <path d="M 30 200 Q 30 175 70 168 L 110 180 L 150 168 Q 190 175 190 200 L 200 260 L 20 260 Z" fill="url(#coat)"/>
+    <!-- Lapel-glans -->
+    <path d="M 70 168 L 110 185 L 95 178 Z" fill="#fff" opacity=".06"/>
+    <path d="M 150 168 L 110 185 L 125 178 Z" fill="#fff" opacity=".06"/>
+
+    <!-- Skjorta (V från kragen) -->
+    <path d="M 95 178 L 110 215 L 125 178 Z" fill="#fbfaf6"/>
+
+    <!-- Bröstficka med snusnäsduk -->
+    <rect x="158" y="200" width="20" height="3" fill="#fbfaf6" opacity=".75"/>
+    <rect x="160" y="197" width="6" height="6" fill="#fbfaf6"/>
+
+    <!-- Wing-krage (uppstående) -->
+    <path d="M 88 170 L 95 178 L 95 188 L 85 188 Z" fill="#fbfaf6" stroke="#d8d2c4" stroke-width=".5"/>
+    <path d="M 132 170 L 125 178 L 125 188 L 135 188 Z" fill="#fbfaf6" stroke="#d8d2c4" stroke-width=".5"/>
+
+    <!-- Bow tie (svart, klassisk) -->
+    <path d="M 92 184 L 80 178 L 80 198 L 92 192 Z" fill="#15131f"/>
+    <path d="M 128 184 L 140 178 L 140 198 L 128 192 Z" fill="#15131f"/>
+    <ellipse cx="110" cy="188" rx="4" ry="5" fill="#15131f"/>
+
+    <!-- Hals -->
+    <path d="M 96 162 L 96 175 Q 110 178 124 175 L 124 162 Z" fill="url(#skin)"/>
+    <path d="M 96 168 Q 110 174 124 168" stroke="#a37a52" stroke-width="1" fill="none" opacity=".5"/>
+
+    <!-- Huvud (oval, värdig form) -->
+    <ellipse cx="110" cy="118" rx="42" ry="52" fill="url(#skin)"/>
+    <!-- Ansiktets skuggsida -->
+    <path d="M 110 70 Q 152 80 152 118 Q 152 162 110 170 Z" fill="url(#skinShadow)" opacity=".5"/>
+
+    <!-- Vikande hårfäste — antydan av en hårkrans -->
+    <path d="M 78 92 Q 110 70 142 92 Q 138 88 110 84 Q 82 88 78 92 Z" fill="#f4d5b3" opacity=".3"/>
+    <!-- Hår vid sidorna (tunt, gråsprängt) -->
+    <path d="M 70 100 Q 65 88 80 84 L 84 130 Q 72 128 70 105 Z" fill="#4a4036"/>
+    <path d="M 150 100 Q 155 88 140 84 L 136 130 Q 148 128 150 105 Z" fill="#4a4036"/>
+    <!-- Hårtotter (subtila gråstrån) -->
+    <path d="M 78 96 L 82 92" stroke="#8a7a6a" stroke-width="1" stroke-linecap="round"/>
+    <path d="M 142 96 L 138 92" stroke="#8a7a6a" stroke-width="1" stroke-linecap="round"/>
+
+    <!-- Ögonbryn — sammandragna i mild eftertanke -->
+    <path d="M 82 110 Q 90 106 98 110" stroke="#3d2817" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M 122 110 Q 130 106 138 110" stroke="#3d2817" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+    <!-- Ögon (sega, intelligenta) -->
+    <ellipse cx="92" cy="120" rx="2.5" ry="${isNight ? "1" : "3"}" fill="#1c1a2e"/>
+    <ellipse cx="128" cy="120" rx="2.5" ry="${isNight ? "1" : "3"}" fill="#1c1a2e"/>
+
+    <!-- Pince-nez / runda glasögon i mässing -->
+    <circle cx="92" cy="120" r="11" fill="none" stroke="#9c7838" stroke-width="1.4"/>
+    <circle cx="128" cy="120" r="11" fill="none" stroke="#9c7838" stroke-width="1.4"/>
+    <line x1="103" y1="120" x2="117" y2="120" stroke="#9c7838" stroke-width="1.4"/>
+    <line x1="81" y1="120" x2="72" y2="122" stroke="#9c7838" stroke-width="1.2"/>
+    <line x1="139" y1="120" x2="148" y2="122" stroke="#9c7838" stroke-width="1.2"/>
+    <!-- Glasreflex -->
+    <ellipse cx="88" cy="116" rx="2.5" ry="1.5" fill="#fff" opacity=".5"/>
+    <ellipse cx="124" cy="116" rx="2.5" ry="1.5" fill="#fff" opacity=".5"/>
+
+    <!-- Näsa (smal, distingerad) -->
+    <path d="M 110 122 Q 108 135 105 144 Q 110 147 115 144 Q 112 135 110 122" fill="#c89c70" opacity=".4"/>
+    <path d="M 110 122 L 107 142" stroke="#a37a52" stroke-width=".8" opacity=".4"/>
+
+    <!-- Mun — komponerad, antydan av leende -->
+    <path d="M 99 152 Q 110 156 121 152" stroke="#6e3a1e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <!-- Skugga under läpparna -->
+    <path d="M 102 156 Q 110 158 118 156" stroke="#6e3a1e" stroke-width=".6" fill="none" opacity=".4"/>
+
+    <!-- Kindbensskugga -->
+    <ellipse cx="76" cy="135" rx="6" ry="10" fill="#a37a52" opacity=".15"/>
+    <ellipse cx="144" cy="135" rx="6" ry="10" fill="#a37a52" opacity=".15"/>
+
+    <!-- Hakans skugga -->
+    <ellipse cx="110" cy="166" rx="14" ry="3" fill="#a37a52" opacity=".25"/>
   </svg>`;
 
   // Speech bubble text
@@ -946,12 +1032,23 @@ function wireCalendarClicks() {
 function renderSettings() {
   document.getElementById("settingName").value = state.settings.name || "";
   renderPeople();
+  renderButlerPreview();
   const status = document.getElementById("notifsStatus");
   if (!("Notification" in window)) status.textContent = "Webbläsaren stöder inte påminnelser.";
   else if (Notification.permission === "granted") status.textContent = "✅ Påminnelser är aktiverade.";
   else if (Notification.permission === "denied") status.textContent = "⛔ Påminnelser är blockerade i webbläsaren.";
   else status.textContent = "Påminnelser är inte aktiverade än.";
 }
+function renderButlerPreview() {
+  const el = document.getElementById("butlerPreview");
+  if (!el) return;
+  if (state.settings.butlerImage) {
+    el.innerHTML = `<img src="${state.settings.butlerImage}" alt="Jeeves" class="butler-preview-img"/>`;
+  } else {
+    el.innerHTML = `<div class="butler-preview-fallback">${jeevesPortraitSVG("förmiddag")}</div>`;
+  }
+}
+
 function renderPeople() {
   const list = state.settings.people || [];
   const el = document.getElementById("peopleList");
@@ -1647,6 +1744,34 @@ function bindEvents() {
   document.getElementById("newPerson").addEventListener("keydown", e => {
     if (e.key === "Enter") { e.preventDefault(); document.getElementById("addPersonBtn").click(); }
   });
+  // Butler-bild upload
+  const bUpload = document.getElementById("butlerUploadBtn");
+  const bFile = document.getElementById("butlerFile");
+  const bReset = document.getElementById("butlerResetBtn");
+  if (bUpload && bFile) {
+    bUpload.addEventListener("click", () => bFile.click());
+    bFile.addEventListener("change", e => {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (f.size > 2_000_000) { toast("Bilden är för stor — max 2 MB, frun."); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.settings.butlerImage = reader.result;
+        save();
+        renderButlerPreview();
+        toast("Mycket väl. Bilden är installerad.");
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+  if (bReset) {
+    bReset.addEventListener("click", () => {
+      state.settings.butlerImage = null;
+      save();
+      renderButlerPreview();
+      toast("Återställt till original, frun.");
+    });
+  }
   document.getElementById("enableNotifs").addEventListener("click", enableNotifications);
   document.getElementById("exportBtn").addEventListener("click", doExport);
   document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importFile").click());

@@ -193,6 +193,18 @@
         <input id="settingName" class="input" placeholder="Ditt namn" />
       </div>
       <div class="card">
+        <h2>Anpassa Jeeves bild</h2>
+        <p class="muted">Vill ni byta ut den ritade Jeeves mot ett eget porträtt (en bild ni har rätt att använda)? Ladda upp så syns det i hero-panelen.</p>
+        <div class="butler-upload">
+          <div id="butlerPreview" class="butler-preview"></div>
+          <div>
+            <input id="butlerFile" type="file" accept="image/*" hidden />
+            <button id="butlerUploadBtn" class="btn">📸 Ladda upp bild</button>
+            <button id="butlerResetBtn" class="btn">↺ Återställ original</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
         <h2>Familjemedlemmar</h2>
         <p class="muted">Lägg till personer du planerar för (barn, partner, m.fl.). Då kan du tagga uppgifter med "för Lisa", och Jeeves känner igen namn när du pratar.</p>
         <div id="peopleList" class="people-list"></div>
