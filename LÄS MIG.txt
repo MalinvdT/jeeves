@@ -1,0 +1,72 @@
+Jeeves — din personliga assistent
+==================================
+
+Hej Malin!
+
+Jeeves är en webbapp som körs direkt i din webbläsare.
+Det behövs ingen installation och ingen uppkoppling — all data
+sparas lokalt på din egen dator.
+
+ATT KOMMA IGÅNG
+---------------
+1. Dubbelklicka på "Jeeves" på skrivbordet
+   (eller "Öppna Jeeves.url" i den här mappen).
+2. Microsoft Edge eller Google Chrome rekommenderas — de har
+   bäst stöd för svensk röstinmatning.
+3. När du öppnar Jeeves första gången finns det några
+   exempeluppgifter du kan ta bort eller redigera.
+
+RÖSTSTYRNING
+------------
+Klicka på den röda knappen "🎤 Säg det" och prata på svenska.
+Exempel på sådant du kan säga:
+
+  * "Påminn mig att handla mjölk imorgon"
+  * "Möte med chefen fredag klockan fjorton"
+  * "Annas födelsedag tolfte juni"
+  * "Betala elräkningen om en vecka"
+  * "Klippa gräset varje vecka"
+  * "Ringa tandläkaren på onsdag"
+
+Jeeves visar vad han uppfattade och du kan ändra innan du
+sparar.
+
+OM ETT NYTT FÖNSTER ÖPPNAS SOM FRÅGAR
+-------------------------------------
+* Mikrofon: Tillåt — annars fungerar inte röststyrningen.
+* Påminnelser: Tillåt — annars kan Jeeves inte pinga dig.
+
+DET DU SKA VETA
+---------------
+* All din data ligger lokalt i webbläsaren (localStorage).
+* Använder du en annan webbläsare ser du tomma listor där.
+* Under "⚙️ Inställningar" finns "Ladda ned säkerhetskopia"
+  — gör det då och då för säkerhets skull.
+
+GENVÄGAR
+--------
+  Ctrl + N   — Lägg till ny uppgift (text)
+  Ctrl + M   — Röstinmatning
+  Esc        — Stäng dialog
+
+DE 11 LISTORNA
+--------------
+  💼 Arbete (ärenden & möten)
+  🌿 Fritid
+  🎂 Födelsedagar
+  🌷 Trädgård
+  🏠 Hushåll
+  📇 Kontaktuppgifter
+  🛒 Inköp Affär
+  🛍️ Inköp Övrigt
+  💰 Kommande utgifter
+  🎒 Skola
+  🧘 Träning / Paus
+
+KALENDERVYER
+------------
+Översikt över dag, vecka, månad och hela året. Klicka på en dag
+i månads- eller årsvy för att se detaljer för just den dagen.
+
+Mvh,
+Jeeves

@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jeeves — din personliga assistent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ==================== -->
+  <!--  Sidofältets navigation -->
+  <!-- ==================== -->
+  <aside class="sidebar">
+    <div class="logo" data-nav="dashboard">
+      <div class="logo-mark">J</div>
+      <div class="logo-text">Jeeves</div>
+    </div>
+
+    <div class="quick-search">
+      <span class="search-ico">🔍</span>
+      <input id="globalSearch" class="search-input" type="search" placeholder="Sök bland alla uppgifter…" />
+    </div>
+
+    <nav class="nav">
+      <div class="nav-group">
+        <button class="nav-item active" data-nav="dashboard"><span class="nav-ico">🏡</span><span class="nav-label">Idag</span><span class="nav-badge" id="badgeDashboard"></span></button>
+        <button class="nav-item" data-nav="calendar"><span class="nav-ico">📅</span><span class="nav-label">Kalender</span></button>
+      </div>
+
+      <div class="nav-divider"><span>Listor</span></div>
+
+      <div class="nav-group" id="categoryNav">
+        <!-- Genereras av app.js -->
+      </div>
+
+      <div class="nav-spacer"></div>
+
+      <button class="nav-item subtle" data-nav="settings"><span class="nav-ico">⚙️</span><span class="nav-label">Inställningar</span></button>
+    </nav>
+  </aside>
+
+  <!-- ==================== -->
+  <!--  Huvudområde – vyer  -->
+  <!-- ==================== -->
+  <main id="main" class="main">
+
+    <!-- Slim top bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="topClock" class="time-pill"><span class="ico">⏰</span><span id="topClockTxt">07:00</span></button>
+      </div>
+      <div class="topbar-right">
+        <button id="btnAdd" class="topbar-btn" title="Lägg till (Ctrl+N)">
+          <span class="ico">✚</span><span class="label">Lägg till</span>
+        </button>
+        <button id="btnVoice" class="topbar-btn voice" title="Säg det (Ctrl+M)">
+          <span class="ico">🎤</span><span class="label">Säg det</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Dashboard / Idag — magasin-vy -->
+    <section id="view-dashboard" class="view active">
+
+      <!-- HERO: Butler + greeting + encouragement + key stats -->
+      <article class="today-hero" id="todayHero">
+        <div class="hero-bg" id="heroBg"></div>
+        <div class="hero-decor" aria-hidden="true">
+          <span class="sparkle s1">✦</span>
+          <span class="sparkle s2">✧</span>
+          <span class="sparkle s3">✦</span>
+          <span class="sparkle s4">✧</span>
+        </div>
+        <div class="hero-content">
+          <div class="hero-left">
+            <div class="day-of-year" id="dayOfYear"></div>
+            <h1 class="hero-greeting" id="heroGreeting">God morgon</h1>
+            <p class="hero-date" id="heroDate"></p>
+            <p class="hero-saying" id="heroSaying"></p>
+            <div class="hero-chips" id="heroChips"></div>
+          </div>
+          <div class="hero-right">
+            <div class="butler" id="butler">
+              <!-- SVG injected by JS -->
+            </div>
+            <div class="speech-bubble" id="speechBubble">
+              <span id="speechText">Vad vill du att jag ska komma ihåg åt dig idag?</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- DAGENS TIDSLINJE -->
+      <section class="block timeline-block">
+        <header class="block-head">
+          <h2><span class="ico">🕒</span>Din dag</h2>
+          <div class="block-sub" id="timelineSub"></div>
+        </header>
+        <div id="timelineRail" class="timeline-rail"></div>
+      </section>
+
+      <!-- KATEGORIPANELER -->
+      <section class="block">
+        <header class="block-head">
+          <h2><span class="ico">🗂️</span>Dina listor</h2>
+          <div class="block-sub">11 områden i din vardag</div>
+        </header>
+        <div id="categoryTiles" class="category-tiles"></div>
+      </section>
+
+      <!-- ATT GÖRA IDAG + KOMMANDE -->
+      <div class="today-grid">
+        <article class="block">
+          <header class="block-head">
+            <h2><span class="ico">📋</span>Att göra idag</h2>
+            <div class="block-sub" id="todayCount"></div>
+          </header>
+          <ul id="todayTasks" class="task-list"></ul>
+          <p id="todayEmpty" class="empty hidden">Allt är klart för idag — bra jobbat! 🌟</p>
+        </article>
+
+        <article class="block">
+          <header class="block-head">
+            <h2><span class="ico">⏭️</span>Kommande dagar</h2>
+            <div class="block-sub">De närmaste sju dagarna</div>
+          </header>
+          <ul id="upcomingTasks" class="task-list"></ul>
+          <p id="upcomingEmpty" class="empty hidden">Inget planerat den närmaste veckan.</p>
+        </article>
+
+        <article class="block">
+          <header class="block-head">
+            <h2><span class="ico">🎂</span>Snart födelsedag</h2>
+            <div class="block-sub">Nästa 60 dagar</div>
+          </header>
+          <ul id="upcomingBdays" class="task-list"></ul>
+          <p id="bdayEmpty" class="empty hidden">Inga födelsedagar inom 60 dagar.</p>
+        </article>
+      </div>
+
+      <!-- Dolda men referensbara fält (kvar för bakåtkompatibilitet) -->
+      <div id="categoryGrid" hidden></div>
+    </section>
+
+    <!-- 2. Lista (visar en kategori) -->
+    <section id="view-list" class="view">
+      <header class="view-head">
+        <h1 id="listTitle"><span id="listIcon" class="ico"></span><span id="listName"></span></h1>
+        <div class="view-actions">
+          <input id="listFilter" class="input" placeholder="Sök i listan…" />
+          <label class="toggle"><input type="checkbox" id="showCompleted" /> Visa avklarade</label>
+        </div>
+      </header>
+      <ul id="listItems" class="task-list large"></ul>
+      <p id="listEmpty" class="empty hidden">Listan är tom — klicka <b>Lägg till</b> eller säg något till Jeeves.</p>
+    </section>
+
+    <!-- 3. Kalender -->
+    <section id="view-calendar" class="view">
+      <header class="view-head calendar-head">
+        <div class="cal-title">
+          <h2 id="calLabel">Vecka</h2>
+        </div>
+        <div class="view-actions">
+          <div class="seg seg-views">
+            <button class="seg-btn" data-calview="day">Dag</button>
+            <button class="seg-btn active" data-calview="week">Vecka</button>
+            <button class="seg-btn" data-calview="month">Månad</button>
+            <button class="seg-btn" data-calview="year">År</button>
+          </div>
+          <div class="seg">
+            <button id="calPrev" class="seg-btn" aria-label="Föregående">◀</button>
+            <button id="calToday" class="seg-btn">Idag</button>
+            <button id="calNext" class="seg-btn" aria-label="Nästa">▶</button>
+          </div>
+        </div>
+      </header>
+      <div id="calBody" class="cal-body"></div>
+    </section>
+
+    <!-- 4. Inställningar -->
+    <section id="view-settings" class="view">
+      <header class="view-head"><h1><span class="ico">⚙️</span>Inställningar</h1></header>
+      <div class="card">
+        <h2>Ditt namn</h2>
+        <p class="muted">Används i hälsningen på startsidan.</p>
+        <input id="settingName" class="input" placeholder="Ditt namn" />
+      </div>
+      <div class="card">
+        <h2>Familjemedlemmar</h2>
+        <p class="muted">Lägg till personer du planerar för (barn, partner, m.fl.). Då kan du tagga uppgifter med "för Lisa", och Jeeves känner igen namn när du pratar.</p>
+        <div id="peopleList" class="people-list"></div>
+        <div class="people-add">
+          <input id="newPerson" class="input" placeholder="Lägg till namn…" />
+          <button id="addPersonBtn" class="btn">➕ Lägg till</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Påminnelser</h2>
+        <p class="muted">Tillåt webb-notifikationer för att få påminnelser.</p>
+        <button id="enableNotifs" class="btn">🔔 Aktivera påminnelser</button>
+        <p id="notifsStatus" class="muted small"></p>
+      </div>
+      <div class="card">
+        <h2>Säkerhetskopiera</h2>
+        <p class="muted">All data sparas lokalt på din dator. Du kan ladda ned en kopia eller läsa in från fil.</p>
+        <button id="exportBtn" class="btn">⬇️ Ladda ned säkerhetskopia</button>
+        <button id="importBtn" class="btn">⬆️ Läs in från fil</button>
+        <input id="importFile" type="file" accept="application/json" hidden />
+      </div>
+      <div class="card danger">
+        <h2>Rensa allt</h2>
+        <p class="muted">Tar bort allt innehåll i Jeeves. Kan inte ångras.</p>
+        <button id="resetBtn" class="btn btn-danger">🗑️ Rensa allt</button>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ==================== -->
+<!--  Modal: lägg till / redigera -->
+<!-- ==================== -->
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <header class="modal-head">
+      <h2 id="modalTitle">Lägg till</h2>
+      <button id="modalClose" class="btn btn-ghost" aria-label="Stäng">✕</button>
+    </header>
+    <div class="modal-body">
+      <label class="field">
+        <span>Beskrivning</span>
+        <input id="fTitle" class="input" placeholder="t.ex. Köp blommor på lördag" />
+      </label>
+      <label class="field">
+        <span>Kategori</span>
+        <select id="fCategory" class="input"></select>
+      </label>
+      <label class="field">
+        <span>Datum</span>
+        <input id="fDate" class="input" type="date" />
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>Tid från (frivilligt)</span>
+          <input id="fTime" class="input" type="time" />
+        </label>
+        <label class="field">
+          <span>Tid till (frivilligt)</span>
+          <input id="fEndTime" class="input" type="time" />
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field">
+          <span>Prioritet</span>
+          <select id="fPriority" class="input">
+            <option value="normal">Normal</option>
+            <option value="hög">🔥 Bråttom</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>För vem (frivilligt)</span>
+          <select id="fPerson" class="input"></select>
+        </label>
+      </div>
+      <label class="field">
+        <span>Återkommer</span>
+        <select id="fRecurrence" class="input">
+          <option value="">Aldrig</option>
+          <option value="yearly">Varje år (t.ex. födelsedag)</option>
+          <option value="monthly">Varje månad</option>
+          <option value="weekly">Varje vecka</option>
+          <option value="daily">Varje dag</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Anteckning (frivilligt)</span>
+        <textarea id="fNotes" class="input" rows="3" placeholder="T.ex. telefonnummer, belopp, plats…"></textarea>
+      </label>
+    </div>
+    <footer class="modal-foot">
+      <button id="modalDelete" class="btn btn-danger hidden">Ta bort</button>
+      <span class="spacer"></span>
+      <button id="modalCancel" class="btn">Avbryt</button>
+      <button id="modalSave" class="btn btn-primary">Spara</button>
+    </footer>
+  </div>
+</div>
+
+<!-- ==================== -->
+<!--  Röstdialog -->
+<!-- ==================== -->
+<div id="voiceModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-card narrow">
+    <header class="modal-head">
+      <h2>🎤 Säg det till Jeeves</h2>
+      <button id="voiceClose" class="btn btn-ghost" aria-label="Stäng">✕</button>
+    </header>
+    <div class="modal-body">
+      <div id="voiceIndicator" class="voice-indicator">
+        <div class="pulse"></div>
+        <p id="voiceStatus">Tryck på mikrofonen och prata på svenska.</p>
+      </div>
+      <p id="voiceTranscript" class="voice-transcript muted"></p>
+      <p class="muted small"><b>Exempel — du kan säga flera saker på en gång:</b></p>
+      <ul class="muted small voice-examples">
+        <li><i>"Handla mjölk, bröd och soppa"</i> → tre rader i Inköp Affär</li>
+        <li><i>"Möte med chefen mellan klockan tretton och fjorton"</i></li>
+        <li><i>"Annas födelsedag tolfte juni"</i> → återkommer varje år</li>
+        <li><i>"Idag måste jag dammsuga, tvätta och diska"</i> → tre rader i Hushåll</li>
+        <li><i>"Betala elräkningen om en vecka, bråttom"</i></li>
+      </ul>
+      <div id="voiceResult" class="voice-result hidden"></div>
+    </div>
+    <footer class="modal-foot">
+      <button id="voiceMic" class="btn btn-voice btn-large">🎤 Starta</button>
+      <span class="spacer"></span>
+      <button id="voiceCancel" class="btn">Avbryt</button>
+      <button id="voiceAccept" class="btn btn-primary hidden">Spara</button>
+    </footer>
+  </div>
+</div>
+
+<!-- Flytande röstknapp -->
+<button id="fab" class="fab" title="Säg det till Jeeves (Ctrl+M)" aria-label="Säg det till Jeeves">
+  <span class="fab-ico">🎤</span>
+  <span class="fab-pulse"></span>
+</button>
+
+<!-- Konfetti-container -->
+<div id="confetti" class="confetti-root" aria-hidden="true"></div>
+
+<!-- Toast-meddelanden -->
+<div id="toast" class="toast hidden"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
