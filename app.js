@@ -435,11 +435,12 @@ function renderButler(phase, todaysTasks) {
   const el = document.getElementById("butler");
   if (!el) return;
 
-  // Egen uppladdad bild har företräde
+  // Egen uppladdad bild har företräde, annars public-domain-illustration från Strand 1922
   if (state.settings.butlerImage) {
     el.innerHTML = `<img src="${state.settings.butlerImage}" alt="Jeeves" class="butler-img"/>`;
   } else {
-    el.innerHTML = jeevesPortraitSVG(phase);
+    el.innerHTML = `<img src="jeeves.jpg" alt="Jeeves illustrerad av A. Wallis Mills, The Strand Magazine, 1922 (public domain)" class="butler-img butler-img-default"/>
+      <div class="butler-credit">Illustration: A. Wallis Mills, <i>The Strand</i> 1922 · public domain</div>`;
   }
 
   // Speech bubble text
